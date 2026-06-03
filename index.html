@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>مطعم لافييستا — قائمة الطعام</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Tajawal:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8D5A0;
+    --gold-dark: #8B6914;
+    --cream: #FAF6EE;
+    --cream-dark: #F0E8D5;
+    --dark: #1A1209;
+    --dark-mid: #2E2010;
+    --text: #3D2B0E;
+    --text-muted: #7A6040;
+    --red-accent: #8B2020;
+    --border: rgba(201,168,76,0.3);
+  }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background-color: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .site-header {
+    background: var(--dark);
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .header-bg-pattern {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(201,168,76,0.04) 20px, rgba(201,168,76,0.04) 21px),
+      repeating-linear-gradient(-45deg, transparent, transparent 20px, rgba(201,168,76,0.04) 20px, rgba(201,168,76,0.04) 21px);
+    pointer-events: none;
+  }
+
+  .header-inner {
+    position: relative; z-index: 1;
+    max-width: 900px; margin: 0 auto;
+    padding: 60px 24px 50px;
+    text-align: center;
+  }
+
+  .header-ornament {
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px; margin-bottom: 20px;
+  }
+
+  .ornament-line {
+    flex: 1; max-width: 80px; height: 1px;
+    background: linear-gradient(to var(--dir, left), transparent, var(--gold));
+  }
+
+  .ornament-diamond {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+
+  .restaurant-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 8vw, 72px);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 6px;
+    line-height: 1;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 20px rgba(201,168,76,0.3);
+  }
+
+  .restaurant-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--gold-light);
+    letter-spacing: 4px;
+    margin-bottom: 28px;
+  }
+
+  .header-tagline {
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* ===== NAV ===== */
+  .menu-nav {
+    background: var(--dark-mid);
+    border-top: 1px solid rgba(201,168,76,0.2);
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .nav-inner {
+    max-width: 900px; margin: 0 auto;
+    padding: 0 16px;
+    display: flex; gap: 4px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    flex-shrink: 0;
+    padding: 14px 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 500;
+    color: rgba(255,255,255,0.5);
+    background: none; border: none; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--gold-light); }
+  .nav-btn.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* ===== INTRO BAND ===== */
+  .intro-band {
+    background: var(--gold);
+    padding: 14px 24px;
+    text-align: center;
+  }
+  .intro-band p {
+    font-size: 13px; font-weight: 400;
+    color: var(--dark); letter-spacing: 1px;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .menu-wrapper {
+    max-width: 900px; margin: 0 auto;
+    padding: 48px 24px;
+  }
+
+  /* ===== SECTION ===== */
+  .menu-section { margin-bottom: 64px; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .section-icon {
+    width: 48px; height: 48px; flex-shrink: 0;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .section-title-block { flex: 1; }
+
+  .section-eyebrow {
+    font-size: 11px; font-weight: 400;
+    letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold-dark); margin-bottom: 4px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700;
+    color: var(--dark);
+    line-height: 1.1;
+  }
+
+  .section-rule {
+    flex: 1; height: 1px;
+    background: linear-gradient(to left, transparent, var(--border));
+  }
+
+  /* ===== MENU ITEMS GRID ===== */
+  .items-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .items-grid { grid-template-columns: 1fr; }
+  }
+
+  .menu-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    display: flex; gap: 16px;
+    align-items: flex-start;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .menu-item:hover {
+    border-color: rgba(201,168,76,0.6);
+    box-shadow: 0 4px 20px rgba(201,168,76,0.1);
+  }
+
+  .menu-item.featured {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #fffdf7 0%, #fff9eb 100%);
+  }
+
+  .item-badge {
+    position: absolute; top: -8px; right: 16px;
+    background: var(--gold);
+    color: var(--dark);
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 2px;
+  }
+
+  .item-badge.new { background: var(--red-accent); color: #fff; }
+  .item-badge.veg { background: #2d6a2d; color: #fff; }
+
+  .item-image {
+    width: 72px; height: 72px; flex-shrink: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--cream-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+  }
+
+  .item-body { flex: 1; min-width: 0; }
+
+  .item-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; font-weight: 700;
+    color: var(--dark); margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .item-desc {
+    font-size: 12px; font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.6; margin-bottom: 10px;
+  }
+
+  .item-footer {
+    display: flex; align-items: center;
+    justify-content: space-between;
+  }
+
+  .item-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 600;
+    color: var(--gold-dark);
+  }
+
+  .item-price span {
+    font-size: 12px; font-weight: 300;
+    color: var(--text-muted); margin-right: 2px;
+  }
+
+  .item-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .tag {
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.5px;
+    padding: 2px 8px; border-radius: 100px;
+    border: 1px solid;
+  }
+  .tag-spicy { color: #c0392b; border-color: #c0392b; background: #fef5f4; }
+  .tag-gluten { color: #7a4e2d; border-color: #c9914e; background: #fdf6ee; }
+  .tag-vegan { color: #2d6a2d; border-color: #4a9e4a; background: #f0faf0; }
+
+  /* ===== FULL-WIDTH SPECIAL ===== */
+  .item-wide {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 24px;
+  }
+
+  .item-wide .item-image {
+    width: 100px; height: 100px; font-size: 44px;
+  }
+
+  /* ===== DIVIDER ===== */
+  .ornament-divider {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin: 48px 0;
+  }
+  .ornament-divider hr {
+    flex: 1; border: none; height: 1px;
+    background: var(--border);
+  }
+  .ornament-divider .diamond-row { display: flex; gap: 6px; align-items: center; }
+  .ornament-divider .d1 { width: 5px; height: 5px; background: var(--gold); transform: rotate(45deg); }
+  .ornament-divider .d2 { width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); }
+
+  /* ===== DRINKS SECTION ===== */
+  .drinks-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .drink-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .drink-icon {
+    font-size: 24px; width: 36px; text-align: center; flex-shrink: 0;
+  }
+
+  .drink-name {
+    font-size: 14px; font-weight: 500; color: var(--dark);
+    flex: 1;
+  }
+
+  .drink-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px; font-weight: 600;
+    color: var(--gold-dark);
+  }
+
+  /* ===== FOOTER ===== */
+  .site-footer {
+    background: var(--dark);
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  .footer-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--gold); margin-bottom: 12px;
+  }
+
+  .footer-info {
+    font-size: 13px; font-weight: 300;
+    color: rgba(255,255,255,0.45);
+    line-height: 2; letter-spacing: 0.5px;
+  }
+
+  .footer-divider {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    margin: 20px auto;
+    opacity: 0.5;
+  }
+
+  .footer-note {
+    font-size: 11px; color: rgba(255,255,255,0.25);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-bg-pattern"></div>
+  <div class="header-inner">
+    <div class="header-ornament">
+      <div class="ornament-line" style="--dir:left"></div>
+      <div class="ornament-diamond"></div>
+      <div class="ornament-line" style="--dir:right"></div>
+    </div>
+    <div class="restaurant-name">La Fiesta</div>
+    <div class="restaurant-subtitle">مطعم ومقهى</div>
+    <div class="header-tagline">تجربة طعام استثنائية منذ ١٩٩٥</div>
+  </div>
+</header>
+
+<!-- INTRO BAND -->
+<div class="intro-band">
+  <p>🌿 جميع مأكولاتنا مُعدَّة بمكونات طازجة يومياً &nbsp;•&nbsp; يُرجى إخبار النادل بأي حساسية غذائية</p>
+</div>
+
+<!-- NAV -->
+<nav class="menu-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="scrollTo('starters')">المقبلات</button>
+    <button class="nav-btn" onclick="scrollTo('main')">الأطباق الرئيسية</button>
+    <button class="nav-btn" onclick="scrollTo('grills')">المشويات</button>
+    <button class="nav-btn" onclick="scrollTo('pasta')">المعكرونة</button>
+    <button class="nav-btn" onclick="scrollTo('desserts')">الحلويات</button>
+    <button class="nav-btn" onclick="scrollTo('drinks')">المشروبات</button>
+  </div>
+</nav>
+
+<main class="menu-wrapper">
+
+  <!-- ============ STARTERS ============ -->
+  <section class="menu-section" id="starters">
+    <div class="section-header">
+      <div class="section-icon">🥗</div>
+      <div class="section-title-block">
+        <div class="section-eyebrow">Starters</div>
+        <h2 class="section-title">المقبلات</h2>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="items-grid">
+      <div class="menu-item">
+        <div class="item-image">🥙</div>
+        <div class="item-body">
+          <div class="item-name">حمص بالطحينة</div>
+          <div class="item-desc">حمص كريمي بالطحينة الأصيلة، مُزيَّن بزيت الزيتون البكر وحبوب الرمان</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 38</div>
+            <div class="item-tags">
+              <span class="tag tag-vegan">نباتي</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item featured">
+        <div class="item-badge">الأكثر طلباً</div>
+        <div class="item-image">🧆</div>
+        <div class="item-body">
+          <div class="item-name">فلافل مقرمشة</div>
+          <div class="item-desc">فلافل الحمص مقلية بالزيت النقي، تُقدَّم مع صلصة الطحينة وخبز البيتا الطازج</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 45</div>
+            <div class="item-tags">
+              <span class="tag tag-vegan">نباتي</span>
+              <span class="tag tag-spicy">حار خفيف</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🫕</div>
+        <div class="item-body">
+          <div class="item-name">بريك بالتونة</div>
+          <div class="item-desc">عجينة برياء هشة محشوة بالتونة والبيض والبقدونس، محمرة على الطريقة التونسية</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 52</div>
+            <div class="item-tags"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🥗</div>
+        <div class="item-body">
+          <div class="item-name">سلطة الفتوش</div>
+          <div class="item-desc">خضار موسمية طازجة، خبز محمص، دبس الرمان وعصير الليمون</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 42</div>
+            <div class="item-tags">
+              <span class="tag tag-vegan">نباتي</span>
+              <span class="tag tag-gluten">بدون غلوتين</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament-divider">
+    <hr/><div class="diamond-row"><div class="d1"></div><div class="d2"></div><div class="d1"></div></div><hr/>
+  </div>
+
+  <!-- ============ MAIN DISHES ============ -->
+  <section class="menu-section" id="main">
+    <div class="section-header">
+      <div class="section-icon">🍲</div>
+      <div class="section-title-block">
+        <div class="section-eyebrow">Main Course</div>
+        <h2 class="section-title">الأطباق الرئيسية</h2>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="items-grid">
+      <div class="menu-item item-wide featured">
+        <div class="item-badge">توصية الشيف</div>
+        <div class="item-image">🍗</div>
+        <div class="item-body">
+          <div class="item-name">طاجين الدجاج بالزيتون والليمون المحفوظ</div>
+          <div class="item-desc">دجاج طري مطهو ببطء في طاجين فخاري مع الزيتون الأخضر والليمون المحفوظ والتوابل المغربية الأصيلة. يُقدَّم مع الكسكس المبخر والخبز المغربي الطازج.</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 120</div>
+            <div class="item-tags">
+              <span class="tag tag-spicy">حار خفيف</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🥩</div>
+        <div class="item-body">
+          <div class="item-name">كسكس بالخضار واللحم</div>
+          <div class="item-desc">كسكس تقليدي بالخضار المتنوعة ولحم العجل، مُعطَّر بالرأس الحانوت</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 110</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-badge new">جديد</div>
+        <div class="item-image">🦐</div>
+        <div class="item-body">
+          <div class="item-name">جمبري مقلي بالثوم</div>
+          <div class="item-desc">جمبري ملكي طازج مقلي بزبدة الثوم والأعشاب العطرية والليمون</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 135</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament-divider">
+    <hr/><div class="diamond-row"><div class="d1"></div><div class="d2"></div><div class="d1"></div></div><hr/>
+  </div>
+
+  <!-- ============ GRILLS ============ -->
+  <section class="menu-section" id="grills">
+    <div class="section-header">
+      <div class="section-icon">🔥</div>
+      <div class="section-title-block">
+        <div class="section-eyebrow">Grills</div>
+        <h2 class="section-title">المشويات</h2>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="items-grid">
+      <div class="menu-item">
+        <div class="item-image">🥓</div>
+        <div class="item-body">
+          <div class="item-name">كفتة الضأن المشوية</div>
+          <div class="item-desc">كفتة يدوية من لحم الضأن البلدي مع البقدونس والتوابل، على الجمر الحي</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 95</div>
+            <div class="item-tags">
+              <span class="tag tag-spicy">حار</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item featured">
+        <div class="item-badge">الأكثر طلباً</div>
+        <div class="item-image">🍖</div>
+        <div class="item-body">
+          <div class="item-name">تيبون ستيك</div>
+          <div class="item-desc">ستيك T-Bone 400 غرام، مشوي حسب طلبك مع صلصة الفلفل الأسود</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 185</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🍗</div>
+        <div class="item-body">
+          <div class="item-name">دجاج مشوي بالأعشاب</div>
+          <div class="item-desc">نصف دجاج مخمر بالثوم والأعشاب وزيت الزيتون، مشوي على الفحم</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 88</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🐟</div>
+        <div class="item-body">
+          <div class="item-name">سمك الباربوني المشوي</div>
+          <div class="item-desc">سمك طازج متبل بالشرمولة المغربية، مشوي على الطريقة التقليدية</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 115</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament-divider">
+    <hr/><div class="diamond-row"><div class="d1"></div><div class="d2"></div><div class="d1"></div></div><hr/>
+  </div>
+
+  <!-- ============ PASTA ============ -->
+  <section class="menu-section" id="pasta">
+    <div class="section-header">
+      <div class="section-icon">🍝</div>
+      <div class="section-title-block">
+        <div class="section-eyebrow">Pasta & Pizza</div>
+        <h2 class="section-title">المعكرونة والبيتزا</h2>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="items-grid">
+      <div class="menu-item">
+        <div class="item-image">🍝</div>
+        <div class="item-body">
+          <div class="item-name">باستا بولونيز</div>
+          <div class="item-desc">سباغيتي بصلصة اللحم الإيطالية الغنية والطماطم مع جبن البارميزان</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 72</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item featured">
+        <div class="item-badge new">جديد</div>
+        <div class="item-image">🍕</div>
+        <div class="item-body">
+          <div class="item-name">بيتزا الدجاج بالباربيكيو</div>
+          <div class="item-desc">عجينة رقيقة بصلصة الباربيكيو، دجاج مشوي، فلفل ملون وجبن الموزاريلا</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 85</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🧀</div>
+        <div class="item-body">
+          <div class="item-name">فيتوتشيني بالكريمة والفطر</div>
+          <div class="item-desc">فيتوتشيني بصلصة الكريمة الفرنسية، فطر البورشيني والريحان الطازج</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 78</div>
+            <div class="item-tags">
+              <span class="tag tag-vegan">نباتي</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🦑</div>
+        <div class="item-body">
+          <div class="item-name">ريزوتو المأكولات البحرية</div>
+          <div class="item-desc">أرز الريزوتو الإيطالي بالجمبري والكالاماري وصلصة الطماطم العطرية</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 105</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament-divider">
+    <hr/><div class="diamond-row"><div class="d1"></div><div class="d2"></div><div class="d1"></div></div><hr/>
+  </div>
+
+  <!-- ============ DESSERTS ============ -->
+  <section class="menu-section" id="desserts">
+    <div class="section-header">
+      <div class="section-icon">🍰</div>
+      <div class="section-title-block">
+        <div class="section-eyebrow">Desserts</div>
+        <h2 class="section-title">الحلويات</h2>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="items-grid">
+      <div class="menu-item featured">
+        <div class="item-badge">توصية الشيف</div>
+        <div class="item-image">🍮</div>
+        <div class="item-body">
+          <div class="item-name">كريم بروليه بالعنبر</div>
+          <div class="item-desc">كريم بروليه كلاسيكي بنكهة ماء الزهر والعنبر، مُغطى بطبقة السكر المكرمل</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 58</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🧁</div>
+        <div class="item-body">
+          <div class="item-name">تيراميسو</div>
+          <div class="item-desc">تيراميسو إيطالي أصيل بالإسبريسو والماسكاربوني ومسحوق الكاكاو</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 55</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🍯</div>
+        <div class="item-body">
+          <div class="item-name">بسطيلة الحليب</div>
+          <div class="item-desc">بسطيلة حلوة من الورق الرقيق بحليب الكريم والمكسرات وماء الورد</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 62</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-item">
+        <div class="item-image">🍫</div>
+        <div class="item-body">
+          <div class="item-name">كيك الشوكولاتة الداكنة</div>
+          <div class="item-desc">كيك رطب بالشوكولاتة 70%، مع كريم الشانتيلي وعصيدة التوت</div>
+          <div class="item-footer">
+            <div class="item-price"><span>د.م</span> 52</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament-divider">
+    <hr/><div class="diamond-row"><div class="d1"></div><div class="d2"></div><div class="d1"></div></div><hr/>
+  </div>
+
+  <!-- ============ DRINKS ============ -->
+  <section class="menu-section" id="drinks">
+    <div class="section-header">
+      <div class="section-icon">☕</div>
+      <div class="section-title-block">
+        <div class="section-eyebrow">Beverages</div>
+        <h2 class="section-title">المشروبات</h2>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="drinks-list">
+      <div class="drink-item"><div class="drink-icon">☕</div><div class="drink-name">إسبريسو</div><div class="drink-price">18 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🫖</div><div class="drink-name">أتاي بالنعناع</div><div class="drink-price">20 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🧃</div><div class="drink-name">عصير برتقال طازج</div><div class="drink-price">28 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🥭</div><div class="drink-name">سموزي المانجو</div><div class="drink-price">38 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🥤</div><div class="drink-name">ليموناضة بالنعناع</div><div class="drink-price">32 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🍵</div><div class="drink-name">قهوة تركية</div><div class="drink-price">22 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🫧</div><div class="drink-name">مياه معدنية</div><div class="drink-price">12 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🍹</div><div class="drink-name">كوكتيل الفواكه</div><div class="drink-price">45 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🧋</div><div class="drink-name">قهوة مثلجة</div><div class="drink-price">35 د.م</div></div>
+      <div class="drink-item"><div class="drink-icon">🍫</div><div class="drink-name">شوكولاتة ساخنة</div><div class="drink-price">30 د.م</div></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-name">La Fiesta</div>
+  <div class="footer-divider"></div>
+  <div class="footer-info">
+    📍 شارع محمد الخامس، المدينة القديمة، فاس<br/>
+    📞 +212 535 XX XX XX<br/>
+    🕐 مفتوح يومياً: 12:00 — 23:30
+  </div>
+  <div class="footer-note">جميع الأسعار تشمل الضريبة • تُقبل البطاقات البنكية</div>
+</footer>
+
+<script>
+  function scrollTo(id){
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  const sections = document.querySelectorAll('.menu-section');
+  const btns = document.querySelectorAll('.nav-btn');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        const id = entry.target.id;
+        const ids = ['starters','main','grills','pasta','desserts','drinks'];
+        const idx = ids.indexOf(id);
+        btns.forEach((b,i) => b.classList.toggle('active', i === idx));
+      }
+    });
+  }, {threshold: 0.3});
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
